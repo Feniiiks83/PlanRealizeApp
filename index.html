@@ -5,21 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plan&Realize — Спокойный офлайн-планировщик для Android</title>
   <meta name="description" content="Plan&Realize — строгий и мягкий офлайн-планировщик задач, напоминаний, календаря и личных списков для Android. Бесплатно, без рекламы и облаков." />
+  <meta property="og:title" content="Plan&Realize — Спокойный офлайн-планировщик для Android" />
+  <meta property="og:description" content="5 сворачиваемых разделов срочности, умный ввод, Матрица Эйзенхауэра, настойчивые напоминания, виджет и личные списки под PIN/отпечатком — полностью локально." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://feniiiks83.github.io/PlanRealizeApp/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F6D8A'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='system-ui,sans-serif' font-size='34' font-weight='700'%3EP%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #F7F7F5;
+      --bg-header: rgba(247, 247, 245, 0.9);
       --surface: #FFFFFF;
-      --surface-soft: #F1F1EE;
+      --surface-soft: #F0F0EC;
       --border: #E6E6E2;
-      --text: #1F2328;
-      --text-muted: #5F666D;
+      --text: #1F2225;
+      --text-muted: #646A71;
       --primary: #4F6D8A;
-      --primary-hover: #425C75;
-      --primary-soft: rgba(79, 109, 138, 0.11);
+      --primary-hover: #415B74;
+      --primary-soft: #E4ECF3;
       --high: #C96A5B;
       --medium: #C99A49;
       --low: #6D8EA0;
-      --done: #5C8A72;
+      --done-bg: #E6F0EA;
+      --done-text: #3E6B52;
+      --status-bg: #EEEEEC;
+      --status-text: #5F646A;
       --radius-card: 14px;
       --radius-chip: 10px;
       --radius-modal: 20px;
@@ -27,22 +36,25 @@
 
     [data-theme="dark"] {
       --bg: #141517;
+      --bg-header: rgba(20, 21, 23, 0.9);
       --surface: #1C1E21;
-      --surface-soft: #23262B;
+      --surface-soft: #24272B;
       --border: #2A2D32;
-      --text: #ECEEEB;
-      --text-muted: #9BA2AA;
+      --text: #E7E9EC;
+      --text-muted: #989FA8;
       --primary: #8CA8C4;
-      --primary-hover: #A0BAD3;
-      --primary-soft: rgba(140, 168, 196, 0.14);
-      --high: #D68274;
-      --medium: #D4AA61;
-      --low: #84A6B8;
-      --done: #78A88E;
+      --primary-hover: #A2BCD6;
+      --primary-soft: #263647;
+      --high: #D47E70;
+      --medium: #D4AC62;
+      --low: #84A4B5;
+      --done-bg: #203329;
+      --done-text: #86B89B;
+      --status-bg: #272A2F;
+      --status-text: #A0A6AE;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -67,8 +79,9 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      background: var(--bg-header);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -94,19 +107,19 @@
       height: 30px;
       border-radius: 9px;
       background: var(--primary);
-      color: #fff;
+      color: #FFFFFF;
       display: grid;
       place-items: center;
       font-size: 0.9rem;
       font-weight: 700;
     }
 
-    [data-theme="dark"] .brand-mark { color: #141517; }
+    [data-theme="dark"] .brand-mark { color: #102030; }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       font-size: 0.92rem;
       color: var(--text-muted);
     }
@@ -130,7 +143,7 @@
       display: grid;
       place-items: center;
       font-size: 0.95rem;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .icon-btn:hover { border-color: var(--primary); }
@@ -147,16 +160,17 @@
       font-size: 0.95rem;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
     }
+
+    .btn:active { transform: translateY(1px); }
 
     .btn-primary {
       background: var(--primary);
       color: #FFFFFF;
     }
 
-    [data-theme="dark"] .btn-primary { color: #141517; }
-
+    [data-theme="dark"] .btn-primary { color: #102030; }
     .btn-primary:hover { background: var(--primary-hover); }
 
     .btn-secondary {
@@ -168,13 +182,11 @@
     .btn-secondary:hover { border-color: var(--primary); }
 
     /* Hero */
-    .hero {
-      padding: 64px 0 56px;
-    }
+    .hero { padding: 60px 0 48px; }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 44px;
       align-items: center;
     }
@@ -187,21 +199,21 @@
       border-radius: 999px;
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 550;
       margin-bottom: 18px;
     }
 
     h1 {
-      font-size: clamp(2rem, 4vw, 2.85rem);
-      line-height: 1.16;
+      font-size: clamp(1.95rem, 4vw, 2.8rem);
+      line-height: 1.15;
       letter-spacing: -0.025em;
       font-weight: 700;
       margin-bottom: 16px;
     }
 
     .hero-desc {
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       color: var(--text-muted);
       margin-bottom: 26px;
       max-width: 520px;
@@ -219,18 +231,29 @@
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 8px 16px;
     }
 
-    /* Мини-макет телефона */
+    /* Интерактивный макет телефона */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phone-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
     .phone-mock {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 26px;
       padding: 16px;
-      max-width: 340px;
+      max-width: 350px;
       width: 100%;
-      margin: 0 auto;
     }
 
     .phone-top {
@@ -239,20 +262,35 @@
       align-items: baseline;
       padding: 4px 4px 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .phone-title { font-weight: 650; font-size: 1.05rem; }
+    .phone-title { font-weight: 650; font-size: 1.04rem; }
     .phone-sub { font-size: 0.76rem; color: var(--text-muted); }
 
-    .mock-section {
+    .mock-section-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      padding: 6px 4px;
+      align-items: center;
+      padding: 7px 4px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
+
+    .mock-section-btn:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .mock-section-items[hidden] { display: none; }
 
     .mock-card {
       background: var(--bg);
@@ -263,14 +301,18 @@
       display: flex;
       gap: 10px;
       align-items: flex-start;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
     }
+
+    .mock-card:hover { border-color: var(--primary); }
 
     .prio-bar {
       width: 3px;
+      align-self: stretch;
       min-height: 36px;
       border-radius: 3px;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     .mock-card-body { flex: 1; min-width: 0; }
@@ -284,26 +326,44 @@
     }
 
     .chip {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       padding: 2px 8px;
       border-radius: 7px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
+      user-select: none;
     }
 
-    .chip-status {
-      background: var(--primary-soft);
-      border-color: transparent;
-      color: var(--primary);
+    .chip-btn {
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
       font-weight: 550;
+      transition: opacity 0.15s ease;
     }
 
-    .chip-done {
-      background: color-mix(in srgb, var(--done) 15%, transparent);
-      border-color: transparent;
-      color: var(--done);
-      font-weight: 550;
+    .chip-btn:hover { opacity: 0.85; }
+    .chip-not-started { background: var(--status-bg); color: var(--status-text); }
+    .chip-in-progress { background: var(--primary-soft); color: var(--primary); }
+    .chip-done { background: var(--done-bg); color: var(--done-text); }
+
+    .mock-subtasks {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 5px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .mock-subtasks[hidden] { display: none; }
+
+    .mock-subtask-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .mock-bottom-bar {
@@ -323,22 +383,22 @@
     }
 
     /* Секции */
-    section { padding: 48px 0; }
+    section { padding: 44px 0; }
 
     .section-head {
-      margin-bottom: 28px;
+      margin-bottom: 26px;
       max-width: 640px;
     }
 
     .section-head h2 {
-      font-size: 1.55rem;
+      font-size: 1.52rem;
       letter-spacing: -0.02em;
       margin-bottom: 8px;
     }
 
     .section-head p {
       color: var(--text-muted);
-      font-size: 0.98rem;
+      font-size: 0.97rem;
     }
 
     .grid-3 {
@@ -362,7 +422,7 @@
 
     .card-badge {
       display: inline-block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--primary);
       background: var(--primary-soft);
@@ -372,7 +432,7 @@
     }
 
     .card h3 {
-      font-size: 1.02rem;
+      font-size: 1.01rem;
       font-weight: 600;
       margin-bottom: 6px;
     }
@@ -382,7 +442,7 @@
       color: var(--text-muted);
     }
 
-    /* Принципы и установка */
+    /* Установка */
     .steps-list {
       list-style: none;
       display: grid;
@@ -417,12 +477,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-modal);
-      padding: 36px 28px;
+      padding: 36px 24px;
       text-align: center;
     }
 
     .cta-box h2 {
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       margin-bottom: 10px;
     }
 
@@ -430,7 +490,7 @@
       color: var(--text-muted);
       max-width: 520px;
       margin: 0 auto 22px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     .cta-box .hero-buttons {
@@ -440,9 +500,9 @@
 
     footer {
       border-top: 1px solid var(--border);
-      padding: 28px 0 36px;
-      margin-top: 24px;
-      font-size: 0.86rem;
+      padding: 26px 0 34px;
+      margin-top: 20px;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
@@ -464,7 +524,8 @@
     @media (max-width: 860px) {
       .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .hero { padding: 40px 0 32px; }
+      .hero { padding: 36px 0 28px; }
+      section { padding: 34px 0; }
     }
   </style>
 </head>
@@ -482,7 +543,7 @@
       </nav>
       <div class="nav-actions">
         <button id="themeToggle" class="icon-btn" title="Переключить тему" aria-label="Переключить тему">☾</button>
-        <a id="navGithubLink" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.86rem;">GitHub</a>
+        <a id="navGithubLink" href="https://github.com/feniiiks83/PlanRealizeApp" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.86rem;">GitHub</a>
       </div>
     </div>
   </header>
@@ -497,78 +558,104 @@
             <strong>Plan&Realize</strong> — личный планировщик задач, напоминаний и списков в стиле строгого мягкого минимализма. Быстрый умный ввод, 5 сворачиваемых разделов срочности, Матрица Эйзенхауэра, виджет и защита личных списков — локально на вашем смартфоне.
           </p>
           <div class="hero-buttons">
-            <a id="downloadApkBtn" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
+            <a id="downloadApkBtn" href="https://github.com/feniiiks83/PlanRealizeApp/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
               Скачать APK
             </a>
-            <a id="repoBtn" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize" target="_blank" rel="noopener" class="btn btn-secondary">
+            <a id="repoBtn" href="https://github.com/feniiiks83/PlanRealizeApp" target="_blank" rel="noopener" class="btn btn-secondary">
               Открыть на GitHub
             </a>
           </div>
           <div class="release-meta">
-            <span id="versionLabel">Версия: v1.0.0</span>
+            <span id="versionLabel">Актуальный релиз на GitHub</span>
             <span id="apkSizeLabel">Без рекламы и подписок</span>
             <span>Kotlin · Jetpack Compose</span>
           </div>
         </div>
 
-        <div class="phone-mock" aria-hidden="true">
-          <div class="phone-top">
-            <span class="phone-title">Главная</span>
-            <span class="phone-sub">Активных задач: 4</span>
-          </div>
+        <div class="phone-wrap">
+          <div class="phone-mock">
+            <div class="phone-top">
+              <span class="phone-title">Главная</span>
+              <span class="phone-sub">Нажмите на секцию или статус</span>
+            </div>
 
-          <div class="mock-section">
-            <span>Срочность 1 · Критично</span>
-            <span>2 ▾</span>
-          </div>
-          <div class="mock-card">
-            <span class="prio-bar" style="background: var(--high);"></span>
-            <div class="mock-card-body">
-              <div class="mock-card-title">Сдать отчёт по кварталу</div>
-              <div class="mock-tags">
-                <span class="chip chip-status">В процессе</span>
-                <span class="chip">Сегодня, 18:00</span>
-                <span class="chip">#работа</span>
+            <button class="mock-section-btn" data-toggle-section="sec1" aria-expanded="true">
+              <span>1 · Критично срочно</span>
+              <span class="sec-arrow">2 ▾</span>
+            </button>
+            <div id="sec1" class="mock-section-items">
+              <div class="mock-card" data-expand-card="sub1">
+                <span class="prio-bar" style="background: var(--high);"></span>
+                <div class="mock-card-body">
+                  <div class="mock-card-title">Подготовить квартальный отчёт</div>
+                  <div class="mock-tags">
+                    <button type="button" class="chip chip-btn chip-in-progress" data-cycle-status="1">В процессе</button>
+                    <span class="chip">Сегодня, 18:00</span>
+                    <span class="chip">#работа</span>
+                  </div>
+                  <div id="sub1" class="mock-subtasks">
+                    <div class="mock-subtask-row">✓ Собрать таблицу показателей</div>
+                    <div class="mock-subtask-row">○ Проверить выводы и отправить</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-card" data-expand-card="sub2">
+                <span class="prio-bar" style="background: var(--medium);"></span>
+                <div class="mock-card-body">
+                  <div class="mock-card-title">Оплатить интернет и свет</div>
+                  <div class="mock-tags">
+                    <button type="button" class="chip chip-btn chip-not-started" data-cycle-status="0">Не начато</button>
+                    <span class="chip">#дом</span>
+                  </div>
+                  <div id="sub2" class="mock-subtasks" hidden>
+                    <div class="mock-subtask-row">○ Проверить показания счётчиков</div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="mock-card">
-            <span class="prio-bar" style="background: var(--medium);"></span>
-            <div class="mock-card-body">
-              <div class="mock-card-title">Оплатить интернет и свет</div>
-              <div class="mock-tags">
-                <span class="chip">Не начато</span>
-                <span class="chip">#дом</span>
+
+            <button class="mock-section-btn" data-toggle-section="sec2" aria-expanded="true">
+              <span>2 · Срочно</span>
+              <span class="sec-arrow">1 ▾</span>
+            </button>
+            <div id="sec2" class="mock-section-items">
+              <div class="mock-card">
+                <span class="prio-bar" style="background: var(--low);"></span>
+                <div class="mock-card-body">
+                  <div class="mock-card-title">Собрать чек-лист поездки (3/3)</div>
+                  <div class="mock-tags">
+                    <button type="button" class="chip chip-btn chip-done" data-cycle-status="2">Закончено</button>
+                    <span class="chip">#личное</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="mock-section">
-            <span>Срочность 2 · Важно скоро</span>
-            <span>1 ▾</span>
-          </div>
-          <div class="mock-card">
-            <span class="prio-bar" style="background: var(--low);"></span>
-            <div class="mock-card-body">
-              <div class="mock-card-title">Собрать чек-лист поездки (3/3)</div>
-              <div class="mock-tags">
-                <span class="chip chip-done">Закончено</span>
-                <span class="chip">#личное</span>
+            <button class="mock-section-btn" data-toggle-section="sec3" aria-expanded="false">
+              <span>3 · Скоро (свёрнуто)</span>
+              <span class="sec-arrow">1 ▸</span>
+            </button>
+            <div id="sec3" class="mock-section-items" hidden>
+              <div class="mock-card">
+                <span class="prio-bar" style="background: var(--border);"></span>
+                <div class="mock-card-body">
+                  <div class="mock-card-title">Разобрать заметки во «Входящих»</div>
+                  <div class="mock-tags">
+                    <button type="button" class="chip chip-btn chip-not-started" data-cycle-status="0">Не начато</button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="mock-section" style="opacity: 0.7;">
-            <span>Срочность 3 · Позже (свёрнуто)</span>
-            <span>5 ▸</span>
+            <div class="mock-bottom-bar">
+              <span class="active">Главная</span>
+              <span>Работа</span>
+              <span>Дом</span>
+              <span>Настройки</span>
+            </div>
           </div>
-
-          <div class="mock-bottom-bar">
-            <span class="active">Главная</span>
-            <span>Работа</span>
-            <span>Дом</span>
-            <span>Настройки</span>
-          </div>
+          <span class="phone-hint">Интерактивный макет · попробуйте свернуть секцию или сменить статус</span>
         </div>
       </div>
     </section>
@@ -662,10 +749,10 @@
           <h2>Готовы попробовать Plan&Realize?</h2>
           <p>Исходный код открыт на GitHub. Скачивайте готовый релизный APK, изучайте архитектуру и обновляйтесь напрямую из приложения.</p>
           <div class="hero-buttons">
-            <a id="bottomDownloadBtn" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
+            <a id="bottomDownloadBtn" href="https://github.com/feniiiks83/PlanRealizeApp/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
               Скачать последнюю версию
             </a>
-            <a id="bottomRepoBtn" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize" target="_blank" rel="noopener" class="btn btn-secondary">
+            <a id="bottomRepoBtn" href="https://github.com/feniiiks83/PlanRealizeApp" target="_blank" rel="noopener" class="btn btn-secondary">
               Репозиторий на GitHub
             </a>
           </div>
@@ -678,28 +765,21 @@
     <div class="container footer-inner">
       <span>Plan&Realize · Сделано на Kotlin & Jetpack Compose</span>
       <div class="footer-links">
-        <a id="footerRepoLink" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize" target="_blank" rel="noopener">Исходный код</a>
-        <a id="footerReleasesLink" href="https://github.com/YOUR_GITHUB_USERNAME/PlanRealize/releases" target="_blank" rel="noopener">Все релизы</a>
+        <a id="footerRepoLink" href="https://github.com/feniiiks83/PlanRealizeApp" target="_blank" rel="noopener">Исходный код</a>
+        <a id="footerReleasesLink" href="https://github.com/feniiiks83/PlanRealizeApp/releases" target="_blank" rel="noopener">Все релизы</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // Замените на ваш логин GitHub и название репозитория
-    const GITHUB_OWNER = "YOUR_GITHUB_USERNAME";
-    const GITHUB_REPO = "PlanRealize";
+    const GITHUB_OWNER = "feniiiks83";
+    const GITHUB_REPO = "PlanRealizeApp";
 
     const repoUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
+    const releasesPage = `${repoUrl}/releases`;
     const latestReleasePage = `${repoUrl}/releases/latest`;
 
-    ["navGithubLink", "repoBtn", "bottomRepoBtn", "footerRepoLink"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.href = repoUrl;
-    });
-    const footerRel = document.getElementById("footerReleasesLink");
-    if (footerRel) footerRel.href = `${repoUrl}/releases`;
-
-    // Переключение светлой/тёмной темы с сохранением
+    // Переключение светлой/тёмной темы
     const root = document.documentElement;
     const toggleBtn = document.getElementById("themeToggle");
     const savedTheme = localStorage.getItem("pr_site_theme");
@@ -718,35 +798,84 @@
       applyTheme(next);
     });
 
+    // Интерактив макета: сворачивание разделов срочности
+    document.querySelectorAll("[data-toggle-section]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.toggleSection);
+        const arrow = btn.querySelector(".sec-arrow");
+        if (!target || !arrow) return;
+        const isHidden = target.hidden;
+        target.hidden = !isHidden;
+        btn.setAttribute("aria-expanded", String(isHidden));
+        const count = target.querySelectorAll(".mock-card").length;
+        arrow.textContent = `${count} ${isHidden ? "▾" : "▸"}`;
+      });
+    });
+
+    // Интерактив макета: раскрытие подзадач по клику на карточку
+    document.querySelectorAll("[data-expand-card]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-cycle-status]")) return;
+        const sub = document.getElementById(card.dataset.expandCard);
+        if (sub) sub.hidden = !sub.hidden;
+      });
+    });
+
+    // Интерактив макета: циклическая смена статуса
+    const statuses = [
+      { label: "Не начато", cls: "chip-not-started" },
+      { label: "В процессе", cls: "chip-in-progress" },
+      { label: "Закончено", cls: "chip-done" }
+    ];
+    document.querySelectorAll("[data-cycle-status]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextIdx = (Number(btn.dataset.cycleStatus) + 1) % statuses.length;
+        btn.dataset.cycleStatus = String(nextIdx);
+        btn.className = `chip chip-btn ${statuses[nextIdx].cls}`;
+        btn.textContent = statuses[nextIdx].label;
+      });
+    });
+
     // Автоматическая подгрузка последнего релиза и прямой ссылки на APK с GitHub
     async function loadLatestRelease() {
-      if (GITHUB_OWNER === "YOUR_GITHUB_USERNAME") return;
+      const downloadBtn = document.getElementById("downloadApkBtn");
+      const bottomBtn = document.getElementById("bottomDownloadBtn");
+      const versionLabel = document.getElementById("versionLabel");
+      const sizeLabel = document.getElementById("apkSizeLabel");
+
       try {
         const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`);
-        if (!res.ok) return;
+        if (!res.ok) {
+          downloadBtn.href = releasesPage;
+          bottomBtn.href = releasesPage;
+          return;
+        }
         const data = await res.json();
         const tag = data.tag_name;
         const apkAsset = (data.assets || []).find((a) => a.name && a.name.toLowerCase().endsWith(".apk"));
 
         if (tag) {
-          document.getElementById("versionLabel").textContent = `Последняя версия: ${tag}`;
+          versionLabel.textContent = `Последняя версия: ${tag}`;
         }
         if (apkAsset && apkAsset.browser_download_url) {
           const sizeMb = apkAsset.size ? (apkAsset.size / (1024 * 1024)).toFixed(1) + " МБ" : "";
-          document.getElementById("downloadApkBtn").href = apkAsset.browser_download_url;
-          document.getElementById("bottomDownloadBtn").href = apkAsset.browser_download_url;
+          downloadBtn.href = apkAsset.browser_download_url;
+          bottomBtn.href = apkAsset.browser_download_url;
           if (tag) {
-            document.getElementById("downloadApkBtn").textContent = `Скачать APK (${tag})`;
+            downloadBtn.textContent = `Скачать APK (${tag})`;
+            bottomBtn.textContent = `Скачать APK (${tag})`;
           }
           if (sizeMb) {
-            document.getElementById("apkSizeLabel").textContent = `Размер APK: ${sizeMb}`;
+            sizeLabel.textContent = `Размер APK: ${sizeMb}`;
           }
         } else {
-          document.getElementById("downloadApkBtn").href = latestReleasePage;
-          document.getElementById("bottomDownloadBtn").href = latestReleasePage;
+          downloadBtn.href = data.html_url || latestReleasePage;
+          bottomBtn.href = data.html_url || latestReleasePage;
         }
       } catch (_) {
-        // Оставляем резервную ссылку на страницу Releases
+        downloadBtn.href = releasesPage;
+        bottomBtn.href = releasesPage;
       }
     }
 
