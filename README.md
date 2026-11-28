@@ -68,8 +68,3 @@
 
 ---
 
-## Сборка из исходников
-
-```bash
-git clone [https://github.com/YOUR_GITHUB_USERNAME/PlanRealize.git](https://github.com/YOUR_GITHUB_USERNAME/PlanRealize.git)
-cd PlanRealize
